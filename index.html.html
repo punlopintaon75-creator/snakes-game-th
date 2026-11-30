@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกมบันไดงู &amp; ผังตัดสินใจบันทึกบัญชี | ค่าขนส่งและการรับคืน–ส่งคืนสินค้า</title>
+  <style>
+    :root {
+      --bg: #fff9fc;
+      --surface: #ffffff;
+      --surface-soft: #fdf2f8;
+      --ink: #252238;
+      --muted: #686282;
+      --line: #eadff2;
+      --pink: #ec4899;
+      --pink-soft: #fce7f3;
+      --purple: #8b5cf6;
+      --purple-soft: #ede9fe;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #e11d48;
+      --red-soft: #ffe4e6;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --shadow: 0 10px 28px rgba(139, 92, 246, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, 'IBM Plex Sans Thai', sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, #fce7f3 0%, transparent 32%),
+        radial-gradient(circle at 88% 12%, #ede9fe 0%, transparent 34%),
+        radial-gradient(circle at 80% 88%, #ccfbf1 0%, transparent 30%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #fff0f7 0%, #f5f0ff 55%, #ecfdfb 100%);
+      border: 1.5px solid #e7d8f5;
+      border-radius: 24px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      color: var(--purple);
+      border: 1px solid #ddd6fe;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 700;
+      color: #231942;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      max-width: 760px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.25);
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #14b8a6, var(--teal));
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.22);
+    }
+
+    .btn-soft {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1.5px solid var(--line);
+    }
+
+    .btn-danger {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1.5px solid #fecdd3;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #ffe4e6;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    .stage-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: #fff;
+      color: var(--muted);
+      border: 1.5px solid var(--line);
+      padding: 11px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #fce7f3, #ede9fe);
+      color: #4c1d95;
+      border-color: #c4b5fd;
+      box-shadow: 0 6px 14px rgba(139, 92, 246, 0.12);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #261c42;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .flow-box {
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      background: #fcfaff;
+    }
+
+    .flow-step {
+      background: #fff;
+      border: 1px solid #e9d8fd;
+      border-left: 5px solid var(--purple);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .flow-step.teal-border { border-left-color: var(--teal); }
+    .flow-step.pink-border { border-left-color: var(--pink); }
+    .flow-step.amber-border { border-left-color: var(--amber); }
+
+    .entry-code {
+      display: inline-block;
+      background: #f5f3ff;
+      color: #4c1d95;
+      border: 1px dashed #c4b5fd;
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .example-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #14532d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .example-box.show {
+      display: block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 12px;
+      border: 1.5px solid #dfd3ee;
+      border-radius: 11px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.14);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .status-pill.ok { background: var(--green-soft); color: #065f46; }
+    .status-pill.warn { background: var(--amber-soft); color: #92400e; }
+    .status-pill.err { background: var(--red-soft); color: #9f1239; }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      background: linear-gradient(145deg, #fff5fa, #f3e8ff);
+      padding: 12px;
+      border-radius: 18px;
+      border: 1.5px solid #e4d4f7;
+    }
+
+    .tile {
+      min-height: 78px;
+      background: #ffffff;
+      border: 1.5px solid #eadff7;
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 11.5px;
+      position: relative;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .tile.ladder { background: #ecfdf5; border-color: #6ee7b7; }
+    .tile.slip { background: #fff1f2; border-color: #fda4af; }
+    .tile.trap { background: #fffbeb; border-color: #fcd34d; }
+    .tile.finish { background: linear-gradient(135deg, #fef3c7, #fce7f3); border-color: #f59e0b; }
+
+    .tile.stepping {
+      transform: scale(1.04);
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.28);
+      z-index: 2;
+    }
+
+    .tile.fx-ladder {
+      animation: ladderGlow 0.75s ease-in-out 2;
+      background: #d1fae5;
+      border-color: #059669;
+      box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.35);
+      z-index: 4;
+    }
+
+    .tile.fx-slip {
+      animation: snakeShake 0.55s ease-in-out 2;
+      background: #ffe4e6;
+      border-color: #e11d48;
+      box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.35);
+      z-index: 4;
+    }
+
+    .tile.fx-trap {
+      animation: trapFlash 0.5s ease-in-out 2;
+      background: #fef3c7;
+      border-color: #d97706;
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.38);
+      z-index: 4;
+    }
+
+    @keyframes ladderGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07) translateY(-3px); }
+    }
+
+    @keyframes snakeShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px) rotate(-2deg); }
+      40% { transform: translateX(5px) rotate(2deg); }
+      60% { transform: translateX(-4px) rotate(-1.5deg); }
+      80% { transform: translateX(4px) rotate(1.5deg); }
+    }
+
+    @keyframes trapFlash {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.06); filter: brightness(1.08); }
+    }
+
+    .fx-badge {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .fx-badge.ladder { background: #059669; color: #fff; }
+    .fx-badge.slip { background: #e11d48; color: #fff; }
+    .fx-badge.trap { background: #d97706; color: #fff; }
+
+    .tile-num {
+      font-weight: 700;
+      color: #5b21b6;
+      font-size: 12px;
+    }
+
+    .tile-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--muted);
+    }
+
+    .tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    .token {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      transition: transform 0.18s ease;
+    }
+
+    .token.moving {
+      transform: scale(1.25) translateY(-2px);
+    }
+
+    .token.fx-climb {
+      animation: climbBounce 0.55s ease-in-out 2;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.55);
+    }
+
+    .token.fx-fall {
+      animation: fallDrop 0.55s ease-in-out 2;
+      box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.55);
+    }
+
+    .token.fx-trapped {
+      animation: trapWobble 0.5s ease-in-out 2;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.6);
+    }
+
+    @keyframes climbBounce {
+      0%, 100% { transform: translateY(0) scale(1.1); }
+      50% { transform: translateY(-7px) scale(1.28); }
+    }
+
+    @keyframes fallDrop {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(5px) rotate(-14deg); }
+    }
+
+    @keyframes trapWobble {
+      0%, 100% { transform: rotate(0deg) scale(1.1); }
+      30% { transform: rotate(-12deg) scale(1.2); }
+      70% { transform: rotate(12deg) scale(1.2); }
+    }
+
+    .players-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .player-chip {
+      border: 1.5px solid var(--line);
+      background: #fff;
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .player-chip.active {
+      border-color: var(--pink);
+      background: #fdf2f8;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.14);
+      font-weight: 700;
+    }
+
+    .pet-select-mini {
+      width: auto;
+      padding: 2px 6px;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid #ddd6fe;
+      background: #faf5ff;
+    }
+
+    .q-box {
+      background: #fcfaff;
+      border: 1.5px solid #e5d6f7;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+
+    .pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: var(--purple-soft);
+      color: #4c1d95;
+    }
+
+    .pill.vat { background: var(--teal-soft); color: #115e59; }
+    .pill.nonvat { background: var(--amber-soft); color: #92400e; }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      justify-content: flex-start;
+      background: #fff;
+      border: 1.5px solid #e2d5f5;
+      color: var(--ink);
+      padding: 10px 13px;
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      background: #faf5ff;
+      border-color: var(--purple);
+    }
+
+    .choice-btn.correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .choice-btn.wrong {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: #9f1239;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--green-soft); color: #064e3b; border: 1px solid #6ee7b7; }
+    .feedback.bad { background: var(--red-soft); color: #881337; border: 1px solid #fda4af; }
+
+    .dice-stage {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fdf4ff, #f0fdfa);
+      border: 1.5px solid #d8b4fe;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dice-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #3b0764;
+    }
+
+    .dice-cube {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px solid var(--purple);
+      box-shadow: 0 4px 10px rgba(139, 92, 246, 0.18);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #4c1d95;
+    }
+
+    .dice-cube.rolling {
+      animation: diceWobble 0.35s ease-in-out infinite;
+      border-color: var(--pink);
+    }
+
+    @keyframes diceWobble {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-10deg) scale(1.06); }
+      75% { transform: rotate(10deg) scale(1.06); }
+    }
+
+    .toast-banner {
+      margin-bottom: 14px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: #f5f3ff;
+      border: 1.5px solid #c4b5fd;
+      color: #3b0764;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toast-banner.show {
+      display: flex;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #efe7f8;
+      text-align: left;
+    }
+
+    th {
+      background: #faf5ff;
+      color: #4c1d95;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 25, 66, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 22px;
+      max-width: 440px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(35, 25, 66, 0.25);
+    }
+
+    .sat-box {
+      background: #fcfaff;
+      border: 1.5px solid #e5d6f7;
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .sat-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px dashed #eadff7;
+      font-size: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .sat-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sat-choices {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sat-choices label {
+      margin: 0;
+      background: #ffffff;
+      border: 1px solid #ddd6fe;
+      border-radius: 8px;
+      padding: 5px 10px;
+      cursor: pointer;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sat-choices input[type="radio"] {
+      width: auto;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="toast-banner" id="toastBanner" role="status" aria-live="polite">
+      <span id="toastMessage"></span>
+      <button class="btn-soft btn-sm" type="button" id="btnCloseToast">ปิด</button>
+    </div>
+
+    <header class="hero">
+      <div>
+        <div class="hero-badge">✨ นวัตกรรมบัญชี ปวช. • ตัวแทนสัตว์น่ารัก • เอฟเฟคอุปสรรค • เชื่อมต่อ Google Sheets</div>
+        <h1>🎲 เกมบันไดงู &amp; ผังตัดสินใจบันทึกบัญชี</h1>
+        <p>
+          ฝึกทักษะการบันทึกบัญชี<strong>เงื่อนไขค่าขนส่ง</strong>และ<strong>การรับคืน–ส่งคืนสินค้า</strong>
+          ครบทั้ง <strong>กิจการจดทะเบียน VAT 7%</strong> และ <strong>กิจการไม่จดทะเบียน VAT</strong>
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn-soft" id="btnCopyLink" type="button">🔗 คัดลอกลิงก์แชร์</button>
+        <button class="btn-soft" id="btnExportCsv" type="button">📥 ดาวน์โหลด CSV คะแนน</button>
+      </div>
+    </header>
+
+    <div class="stage-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="stage1" type="button" role="tab">📘 ด่านที่ 1: ผังตัดสินใจ (Decision Flowchart)</button>
+      <button class="tab-btn" data-tab="stage2" type="button" role="tab" id="tabStage2Btn">🎲 ด่านที่ 2+: เกมบันไดงู (24 คำถาม)</button>
+      <button class="tab-btn" data-tab="leaderboard" type="button" role="tab">🏆 ตารางคะแนนผู้เล่น</button>
+      <button class="tab-btn" data-tab="satisfaction" type="button" role="tab" id="tabSatBtn">💖 แบบประเมินความพึงพอใจ</button>
+    </div>
+
+    <!-- STAGE 1 -->
+    <section class="panel active" id="panel-stage1">
+      <div class="card">
+        <h2 class="card-title">📘 ด่านที่ 1: อ่านทำความเข้าใจผังตัดสินใจก่อนเริ่มเล่นเกม</h2>
+        <p style="margin-top:0; color:var(--muted); font-size:14px;">
+          กดปุ่ม <strong>“ดูตัวอย่างรายการค้า”</strong> ในแต่ละจุดเพื่อดูการวิเคราะห์และการบันทึกบัญชีจริงครับ
+        </p>
+
+        <div class="grid-2">
+          <div class="flow-box">
+            <h3 style="margin:0 0 10px; color:#4c1d95;">🚚 ส่วนที่ 1: เงื่อนไขค่าขนส่ง (FOB)</h3>
+
+            <div class="flow-step">
+              <strong>1. FOB Shipping Point (ผู้ซื้อรับผิดชอบตั้งแต่ต้นทาง)</strong><br />
+              - ผู้ซื้อจ่ายเอง → <span class="entry-code">Dr. ค่าขนส่งเข้า / Cr. เงินสด (หรือเงินฝากฯ)</span><br />
+              - ผู้ขายจ่ายแทนลูกค้า → ตอนจ่าย <span class="entry-code">Dr. ลูกหนี้การค้า / Cr. เงินสด</span><br />
+              - ค้างชำระตามข้อตกลง/ตามโจทย์ → <span class="entry-code">Dr. ค่าขนส่งเข้า / Cr. เจ้าหนี้การค้า</span>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                <button class="btn-soft btn-sm" type="button" onclick="toggleEx('ex1')">👀 ดูตัวอย่างรายการค้า</button>
+                <button class="btn-soft btn-sm" type="button" onclick="toggleEx('ex1_ap')">📌 ตัวอย่าง: ค้างชำระ (Cr. เจ้าหนี้การค้า)</button>
+              </div>
+              <div class="example-box" id="ex1">
+                <strong>ตัวอย่าง:</strong> ขายสินค้าเชื่อ 20,000 บาท เงื่อนไข FOB Shipping Point ผู้ขายจ่ายค่าขนส่งแทนลูกค้า 600 บาท<br />
+                บันทึก: <code>Dr. ลูกหนี้การค้า 600 / Cr. เงินสด 600</code> (เมื่อลูกค้าจ่ายคืน: <code>Dr. เงินสด 600 / Cr. ลูกหนี้การค้า 600</code>)
+              </div>
+              <div class="example-box" id="ex1_ap">
+                <strong>ตัวอย่าง (กรณีเดบิต ค่าขนส่งเข้า / เครดิต เจ้าหนี้การค้า):</strong> ซื้อสินค้าเชื่อเงื่อนไข FOB Shipping Point ค่าขนส่งเข้า 500 บาท ตกลงค้างชำระรวมในบัญชีเจ้าหนี้การค้าตามเงื่อนไขที่โจทย์กำหนด<br />
+                บันทึก: <code>Dr. ค่าขนส่งเข้า 500 / Cr. เจ้าหนี้การค้า 500</code><br />
+                <em>ข้อสังเกต:</em> หากจ่ายเงินสด/เงินฝากทันทีให้เครดิต <code>เงินสด</code> แต่ถ้าโจทย์ระบุว่าค้างชำระเป็นเจ้าหนี้การค้า ให้เครดิต <code>เจ้าหนี้การค้า</code>
+              </div>
+            </div>
+
+            <div class="flow-step teal-border">
+              <strong>2. FOB Destination (ผู้ขายรับผิดชอบจนถึงปลายทาง)</strong><br />
+              - ผู้ขายจ่ายเอง → <span class="entry-code">Dr. ค่าขนส่งออก / Cr. เงินสด (หรือเงินฝากฯ)</span><br />
+              - ลูกค้าจ่ายแทนผู้ขายไปก่อน → ลูกค้าบันทึก <span class="entry-code">Dr. ลูกหนี้-ผู้ขาย / Cr. เงินสด</span><br />
+              - เมื่อผู้ขายรับภาระค่าขนส่งออกและหักกับลูกหนี้ → <span class="entry-code">Dr. ค่าขนส่งออก / Cr. ลูกหนี้การค้า</span>
+              <div>
+                <button class="btn-soft btn-sm" style="margin-top:8px;" type="button" onclick="toggleEx('ex2')">👀 ดูตัวอย่างรายการค้า</button>
+                <div class="example-box" id="ex2">
+                  <strong>ตัวอย่าง:</strong> ขายสินค้าเชื่อ FOB Destination ผู้ขายรับภาระค่าขนส่งออก 900 บาท โดยหักลดยอดลูกหนี้การค้า<br />
+                  บันทึก: <code>Dr. ค่าขนส่งออก 900 / Cr. ลูกหนี้การค้า 900</code>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-box">
+            <h3 style="margin:0 0 10px; color:#0f766e;">↩️ ส่วนที่ 2: การรับคืน–ส่งคืนสินค้า (VAT vs ไม่จด VAT)</h3>
+
+            <div class="flow-step pink-border">
+              <strong>3. กิจการจดทะเบียน VAT 7% (แยกภาษีซื้อ/ภาษีขาย)</strong><br />
+              - <strong>ส่งคืนสินค้า</strong> (ฝั่งผู้ซื้อ) → ลด <code>ส่งคืนสินค้าและส่วนลด</code> + ลด <code>ภาษีซื้อ</code><br />
+              <span class="entry-code">Dr. เจ้าหนี้การค้า (หรือเงินสด) / Cr. ส่งคืนสินค้าฯ, Cr. ภาษีซื้อ</span><br />
+              - <strong>รับคืนสินค้า</strong> (ฝั่งผู้ขาย) → ลด <code>รับคืนสินค้าและส่วนลด</code> + ลด <code>ภาษีขาย</code><br />
+              <span class="entry-code">Dr. รับคืนสินค้าฯ, Dr. ภาษีขาย / Cr. ลูกหนี้การค้า (หรือเงินสด)</span>
+              <div>
+                <button class="btn-soft btn-sm" style="margin-top:8px;" type="button" onclick="toggleEx('ex3')">👀 ดูตัวอย่างรายการค้า</button>
+                <div class="example-box" id="ex3">
+                  <strong>ตัวอย่าง:</strong> ส่งคืนสินค้าที่ซื้อเชื่อ มูลค่า 10,000 บาท (ไม่รวม VAT 7%)<br />
+                  VAT 7% = 700 บาท → <code>Dr. เจ้าหนี้การค้า 10,700 / Cr. ส่งคืนสินค้าและส่วนลด 10,000 / Cr. ภาษีซื้อ 700</code><br />
+                  <em>ข้อควรระวัง:</em> ถ้ายอดรวม VAT มาแล้ว ถอด VAT ด้วย <code>ยอดรวม × 7 ÷ 107</code>
+                </div>
+              </div>
+            </div>
+
+            <div class="flow-step amber-border">
+              <strong>4. กิจการไม่จดทะเบียน VAT (ไม่แยกภาษีซื้อ/ภาษีขาย)</strong><br />
+              - ไม่มีบัญชี <code>ภาษีซื้อ</code> และ <code>ภาษีขาย</code> รวมมูลค่าทั้งหมดเป็นยอดเดียว<br />
+              - ส่งคืนสินค้าเชื่อ: <span class="entry-code">Dr. เจ้าหนี้การค้า / Cr. ส่งคืนสินค้าและส่วนลด</span><br />
+              - รับคืนสินค้าเชื่อ: <span class="entry-code">Dr. รับคืนสินค้าและส่วนลด / Cr. ลูกหนี้การค้า</span>
+              <div>
+                <button class="btn-soft btn-sm" style="margin-top:8px;" type="button" onclick="toggleEx('ex4')">👀 ดูตัวอย่างรายการค้า</button>
+                <div class="example-box" id="ex4">
+                  <strong>ตัวอย่าง:</strong> กิจการไม่จดทะเบียน VAT รับคืนสินค้าที่ขายเชื่อ มูลค่า 4,500 บาท<br />
+                  บันทึก: <code>Dr. รับคืนสินค้าและส่วนลด 4,500 / Cr. ลูกหนี้การค้า 4,500</code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px; text-align:right;">
+          <button class="btn-primary" type="button" id="btnGoStage2">พร้อมแล้ว ไปเล่นด่านที่ 2 (เกมบันไดงู) →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 2 -->
+    <section class="panel" id="panel-stage2">
+      <div class="card">
+        <h2 class="card-title">📝 ลงทะเบียนผู้เล่น &amp; ตั้งค่าการส่งคะแนน Google Sheets</h2>
+        <form id="registerForm" class="form-grid">
+          <div>
+            <label for="playerName">ชื่อ–นามสกุลผู้เล่น *</label>
+            <input id="playerName" type="text" placeholder="เช่น ด.ญ.พิมพ์ชนก ใจดี" required />
+          </div>
+          <div>
+            <label for="studentId">รหัสนักเรียน *</label>
+            <input id="studentId" type="text" placeholder="เช่น 68202010012" required />
+          </div>
+          <div>
+            <label for="playerRoom">ห้องเรียน *</label>
+            <input id="playerRoom" type="text" placeholder="เช่น ปวช.2/1" required />
+          </div>
+          <div>
+            <label for="playerPet">ตัวแทนผู้เล่น (รูปสัตว์)</label>
+            <select id="playerPet">
+              <option value="🐱">🐱 แมวน้อย</option>
+              <option value="🐶">🐶 ลูกสุนัข</option>
+              <option value="🦊">🦊 จิ้งจอก</option>
+              <option value="🐼">🐼 แพนด้า</option>
+              <option value="🐯">🐯 เสือน้อย</option>
+              <option value="🐸">🐸 กบน้อย</option>
+              <option value="🐰">🐰 กระต่าย</option>
+              <option value="🦁">🦁 สิงโต</option>
+            </select>
+          </div>
+          <div>
+            <label for="playMode">โหมดการเล่น</label>
+            <select id="playMode">
+              <option value="solo">เล่นคนเดียว (Solo)</option>
+              <option value="multi">เล่นหลายคนสลับตา (Multi-Player)</option>
+            </select>
+          </div>
+        </form>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn-primary btn-sm" type="button" id="btnAddPlayer">➕ เพิ่ม/ลงทะเบียนผู้เล่น</button>
+            <button class="btn-teal btn-sm" type="button" id="btnStartGame">🎲 เริ่ม/รีเซ็ตกระดานเกม</button>
+            <button class="btn-soft btn-sm" type="button" id="btnSyncNow">☁️ ส่งคะแนนไป Google Sheets</button>
+          </div>
+          <span class="status-pill warn" id="syncStatus">☁️ รอการเชื่อมต่อ / ยังไม่ส่งคะแนน</span>
+        </div>
+
+        <div class="form-grid" style="margin-top:12px; margin-bottom:0;">
+          <div style="grid-column: 1 / -1;">
+            <label for="gasUrl">Google Apps Script Web App URL (ลงท้ายด้วย /exec — ระบบจำค่าอัตโนมัติในเครื่องนี้)</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/XXXXX/exec" style="flex:1; min-width:260px;" />
+              <button class="btn-soft btn-sm" type="button" id="btnSaveUrl">💾 บันทึก URL</button>
+              <button class="btn-soft btn-sm" type="button" id="btnTestUrl">🧪 ทดสอบเชื่อมต่อ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="players-strip" id="playersStrip"></div>
+
+      <div class="game-layout">
+        <div class="card" style="margin-bottom:0;">
+          <h3 class="card-title">🪜 กระดานบันไดงู (ช่อง 1 – 25)</h3>
+          <p style="margin:0 0 10px; font-size:13px; color:var(--muted);">
+            🟢 <strong>บันไดขึ้น:</strong> 4 → 10, 12 → 19 &nbsp;|&nbsp;
+            🔴 <strong>งู/ลดขั้น:</strong> 8 → 3, 14 → 7, 17 → 11, 22 → 15 &nbsp;|&nbsp;
+            🟡 <strong>กับดัก:</strong> ช่อง 6, 20 &nbsp;|&nbsp;
+            🐾 <strong>เดินทีละช่อง:</strong> ตัวหมากจะค่อย ๆ เดินไปตามแต้มเต๋าทีละ 1 ช่อง &nbsp;|&nbsp;
+            🏁 <strong>ชนะสมบูรณ์:</strong> ถึงช่อง 25 + ตอบครบทุกข้อ
+          </p>
+          <div class="board" id="board"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <h3 class="card-title">❓ คำถามประจำด่าน</h3>
+          <div class="q-box">
+            <div class="q-meta">
+              <span class="pill" id="qNumberPill">ข้อที่ 1 / 24</span>
+              <span class="pill" id="qTopicPill">ค่าขนส่ง</span>
+              <span class="pill vat" id="qVatPill">จดทะเบียน VAT 7%</span>
+              <span class="pill" id="qTurnScorePill">คะแนนผู้เล่น: 0</span>
+              <span class="pill" id="qProgressPill">ความคืบหน้า: 0/24 ข้อ</span>
+              <span class="pill" id="qWinStatusPill">สถานะ: กำลังเล่น</span>
+            </div>
+            <p id="qText" style="margin:8px 0 12px; font-weight:600; font-size:15px;"></p>
+            <div id="qChoices"></div>
+
+            <div class="dice-stage" id="diceStage">
+              <div class="dice-readout">
+                <span class="dice-cube" id="diceCube" aria-live="polite">🎲</span>
+                <div>
+                  <div id="diceFaceText">ลูกเต๋า: ยังไม่ได้ทอย (1–6)</div>
+                  <div id="diceRuleHint" style="font-size:12px; color:var(--muted); font-weight:500;">
+                    ตอบคำถามก่อนเพื่อปลดล็อกปุ่มทอยลูกเต๋า
+                  </div>
+                </div>
+              </div>
+              <button class="btn-teal btn-sm" type="button" id="btnRollDice" disabled>🎲 ทอยลูกเต๋า (1–6)</button>
+            </div>
+
+            <div class="feedback" id="qFeedback"></div>
+            <div class="feedback" id="winSummaryBox" style="margin-top:10px;"></div>
+            <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-primary btn-sm" type="button" id="btnNextQ" disabled>ข้อถัดไป →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section class="panel" id="panel-leaderboard">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <h2 class="card-title" style="margin:0;">🏆 ตารางสรุปคะแนนผู้เล่นทั้งหมด (มุมมองครูผู้สอน)</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-soft btn-sm" type="button" id="btnSyncAll">☁️ ส่งคะแนนทั้งหมดขึ้น Google Sheets</button>
+            <button class="btn-soft btn-sm" type="button" id="btnExportCsv2">📥 ดาวน์โหลด CSV คะแนน</button>
+            <button class="btn-danger btn-sm" type="button" id="btnClearAllPlayers">🗑️ ลบผู้เล่นที่เลิกเล่นทั้งหมด</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ลำดับ</th>
+                <th>ตัวแทน</th>
+                <th>ชื่อ–นามสกุล</th>
+                <th>รหัสนักเรียน</th>
+                <th>ห้องเรียน</th>
+                <th>คะแนน</th>
+                <th>ถูก/ทั้งหมด</th>
+                <th>ความแม่นยำ</th>
+                <th>ช่องสูงสุด</th>
+                <th>สถานะ Google Sheets</th>
+                <th>ครูจัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SATISFACTION TAB -->
+    <section class="panel" id="panel-satisfaction">
+      <div class="card">
+        <h2 class="card-title">💖 แบบประเมินความพึงพอใจของผู้เรียน (5 ระดับ)</h2>
+        <p style="margin:0 0 14px; font-size:13.5px; color:var(--muted);">
+          เกณฑ์การให้คะแนน: <strong>5</strong> = มากที่สุด, <strong>4</strong> = มาก, <strong>3</strong> = ปานกลาง, <strong>2</strong> = น้อย, <strong>1</strong> = น้อยที่สุด
+        </p>
+
+        <div class="sat-box">
+          <form id="satForm">
+            <div id="satItems"></div>
+            <div style="margin-top:14px;">
+              <label for="satComment">ข้อเสนอแนะเพิ่มเติม</label>
+              <textarea id="satComment" rows="3" placeholder="บอกเล่าความรู้สึกหรือข้อเสนอแนะเพิ่มเติม..."></textarea>
+            </div>
+            <div style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+              <button class="btn-soft btn-sm" type="button" id="btnBackFromSat">← กลับไปหน้าเกม</button>
+              <button class="btn-primary btn-sm" type="submit">💌 ส่งแบบประเมิน</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <h3 class="card-title" style="margin:0;">📋 ประวัติแบบประเมินที่ส่งแล้วในเครื่องนี้</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-soft btn-sm" type="button" id="btnExportSatCsv">📥 ดาวน์โหลด CSV แบบประเมิน</button>
+            <button class="btn-danger btn-sm" type="button" id="btnClearSat">🗑️ ล้างประวัติประเมิน</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>วัน-เวลา</th>
+                <th>ผู้ประเมิน</th>
+                <th>รหัส/ห้อง</th>
+                <th>ข้อ 1</th>
+                <th>ข้อ 2</th>
+                <th>ข้อ 3</th>
+                <th>ข้อ 4</th>
+                <th>ข้อ 5</th>
+                <th>เฉลี่ย</th>
+                <th>ข้อเสนอแนะ</th>
+                <th>สถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="satHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- CONFIRM DELETE MODAL -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal">
+      <h3 style="margin:0 0 8px; color:#be123c;">🗑️ ยืนยันการลบข้อมูล</h3>
+      <p id="confirmText" style="margin:0 0 16px; font-size:14px; color:var(--ink);"></p>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn-soft btn-sm" type="button" id="btnCancelDelete">ยกเลิก</button>
+        <button class="btn-danger btn-sm" type="button" id="btnConfirmDelete">ยืนยันการลบ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_PLAYERS_KEY = 'acc_snakes_players_v4';
+    const STORAGE_URL_KEY = 'acc_snakes_gas_url_v2';
+    const STORAGE_SAT_KEY = 'acc_snakes_satisfaction_v1';
+    const COLORS = ['#ec4899', '#8b5cf6', '#0d9488', '#f59e0b', '#3b82f6', '#ef4444', '#10b981'];
+    const PET_CHOICES = ['🐱', '🐶', '🦊', '🐼', '🐯', '🐸', '🐰', '🦁'];
+
+    const LADDERS = { 4: 10, 12: 19 };
+    const SLIPS = { 8: 3, 14: 7, 17: 11, 22: 15 };
+    const TRAPS = {
+      6: { label: '⚠️ กับดักด่าน 6', slipBack: 2, scorePenalty: 5, bonusPoints: 5 },
+      20: { label: '🔥 กับดักด่าน 20', slipBack: 2, scorePenalty: 5, bonusPoints: 5 }
+    };
+    const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+    const QUESTIONS = [
+      {
+        topic: 'ค่าขนส่ง', vatType: 'vat',
+        q: '1. ขายสินค้าเชื่อเงื่อนไข FOB Shipping Point ผู้ขายจ่ายค่าขนส่งแทนลูกค้าไปก่อน 600 บาท ผู้ขายบันทึกบัญชีอย่างไร?',
+        choices: [
+          'Dr. ลูกหนี้การค้า 600 / Cr. เงินสด 600',
+          'Dr. ค่าขนส่งออก 600 / Cr. เงินสด 600',
+          'Dr. ค่าขนส่งเข้า 600 / Cr. ลูกหนี้การค้า 600',
+          'Dr. เงินสด 600 / Cr. ลูกหนี้การค้า 600'
+        ],
+        ans: 0,
+        exp: 'FOB Shipping Point ผู้ซื้อรับผิดชอบค่าขนส่ง เมื่อผู้ขายจ่ายแทนไปก่อนให้บันทึกเป็นลูกหนี้การค้า (Dr. ลูกหนี้การค้า / Cr. เงินสด)'
+      },
+      {
+        topic: 'ค่าขนส่ง', vatType: 'vat',
+        q: '2. ขายสินค้าเชื่อเงื่อนไข FOB Destination ผู้ขายรับภาระค่าขนส่งออก 1,200 บาท โดยหักลดกับยอดลูกหนี้การค้า บันทึกอย่างไร?',
+        choices: [
+          'Dr. ค่าขนส่งออก 1,200 / Cr. ลูกหนี้การค้า 1,200',
+          'Dr. ลูกหนี้การค้า 1,200 / Cr. ค่าขนส่งออก 1,200',
+          'Dr. ค่าขนส่งเข้า 1,200 / Cr. ลูกหนี้การค้า 1,200',
+          'Dr. เจ้าหนี้การค้า 1,200 / Cr. ค่าขนส่งออก 1,200'
+        ],
+        ans: 0,
+        exp: 'FOB Destination ผู้ขายรับผิดชอบค่าขนส่งออก เมื่อหักลดยอดลูกหนี้การค้าจึงบันทึก Dr. ค่าขนส่งออก / Cr. ลูกหนี้การค้า'
+      },
+      {
+        topic: 'ค่าขนส่ง', vatType: 'nonvat',
+        q: '3. กิจการไม่จดทะเบียน VAT ซื้อสินค้าเชื่อเงื่อนไข FOB Shipping Point และจ่ายค่าขนส่งเอง 500 บาท บันทึกบัญชีใด?',
+        choices: [
+          'Dr. ค่าขนส่งเข้า 500 / Cr. เงินสด 500',
+          'Dr. ค่าขนส่งออก 500 / Cr. เงินสด 500',
+          'Dr. ภาษีซื้อ 500 / Cr. เงินสด 500',
+          'Dr. ลูกหนี้การค้า 500 / Cr. เงินสด 500'
+        ],
+        ans: 0,
+        exp: 'FOB Shipping Point ผู้ซื้อรับผิดชอบค่าขนส่งเข้า บันทึก Dr. ค่าขนส่งเข้า / Cr. เงินสด'
+      },
+      {
+        topic: 'ค่าขนส่ง', vatType: 'vat',
+        q: '4. ซื้อสินค้าเชื่อเงื่อนไข FOB Destination แต่ผู้ซื้อจ่ายค่าขนส่งแทนผู้ขายไปก่อน 850 บาท ผู้ซื้อบันทึกอย่างไร?',
+        choices: [
+          'Dr. ลูกหนี้-ผู้ขาย (หรือเงินทดรองจ่าย) 850 / Cr. เงินสด 850',
+          'Dr. ค่าขนส่งออก 850 / Cr. เงินสด 850',
+          'Dr. ค่าขนส่งเข้า 850 / Cr. เจ้าหนี้การค้า 850',
+          'ไม่ต้องบันทึกบัญชี'
+        ],
+        ans: 0,
+        exp: 'FOB Destination เป็นภาระของผู้ขาย เมื่อผู้ซื้อจ่ายแทนไปก่อนให้บันทึกเป็นลูกหนี้-ผู้ขาย หรือเงินทดรองจ่าย'
+      },
+      {
+        topic: 'ค่าขนส่ง', vatType: 'nonvat',
+        q: '5. ขายสินค้าเชื่อเงื่อนไข FOB Destination ผู้ขายจ่ายค่าขนส่งเองเป็นเงินสด 1,000 บาท บันทึกอย่างไร?',
+        choices: [
+          'Dr. ค่าขนส่งออก 1,000 / Cr. เงินสด 1,000',
+          'Dr. ค่าขนส่งเข้า 1,000 / Cr. เงินสด 1,000',
+          'Dr. เงินสด 1,000 / Cr. ค่าขนส่งออก 1,000',
+          'Dr. ลูกหนี้การค้า 1,000 / Cr. ค่าขนส่งออก 1,000'
+        ],
+        ans: 0,
+        exp: 'ผู้ขายจ่ายค่าขนส่งตามเงื่อนไข FOB Destination เป็นค่าใช้จ่ายในการขาย บันทึก Dr. ค่าขนส่งออก / Cr. เงินสด'
+      },
+      {
+        topic: 'ค่าขนส่ง', vatType: 'vat',
+        q: '6. ลูกค้าชำระเงินตามใบแจ้งหนี้ค่าขนส่งที่ผู้ขายจ่ายแทนไปก่อน (FOB Shipping Point) 600 บาท ผู้ขายบันทึกอย่างไร?',
+        choices: [
+          'Dr. เงินสด 600 / Cr. ลูกหนี้การค้า 600',
+          'Dr. ลูกหนี้การค้า 600 / Cr. เงินสด 600',
+          'Dr. เงินสด 600 / Cr. ค่าขนส่งออก 600',
+          'Dr. เจ้าหนี้การค้า 600 / Cr. เงินสด 600'
+        ],
+        ans: 0,
+        exp: 'เมื่อได้รับเงินคืนจากยอดที่ทดรองจ่ายแทนลูกค้า ให้บันทึก Dr. เงินสด / Cr. ลูกหนี้การค้า'
+      },
+      {
+        topic: 'ค่าขนส่ง', vatType: 'vat',
+        q: '7. ซื้อสินค้าเชื่อเงื่อนไข FOB Shipping Point ค่าขนส่งเข้า 500 บาท ตกลงค้างชำระรวมกับเจ้าหนี้การค้าตามโจทย์ บันทึกอย่างไร?',
+        choices: [
+          'Dr. ค่าขนส่งเข้า 500 / Cr. เจ้าหนี้การค้า 500',
+          'Dr. เจ้าหนี้การค้า 500 / Cr. ค่าขนส่งเข้า 500',
+          'Dr. ค่าขนส่งออก 500 / Cr. เจ้าหนี้การค้า 500',
+          'Dr. ลูกหนี้การค้า 500 / Cr. ค่าขนส่งเข้า 500'
+        ],
+        ans: 0,
+        exp: 'เมื่อตกลงค้างชำระค่าขนส่งเข้าในบัญชีเจ้าหนี้การค้า ให้บันทึก Dr. ค่าขนส่งเข้า / Cr. เจ้าหนี้การค้า'
+      },
+      {
+        topic: 'ค่าขนส่ง', vatType: 'nonvat',
+        q: '8. กิจการไม่จด VAT ขายสินค้าเชื่อเงื่อนไข FOB Shipping Point ผู้ขายรับภาระค่าขนส่งให้ลูกค้า 400 บาท บันทึกอย่างไร?',
+        choices: [
+          'Dr. ค่าขนส่งออก 400 / Cr. เงินสด (หรือลูกหนี้การค้า) 400',
+          'Dr. ค่าขนส่งเข้า 400 / Cr. เงินสด 400',
+          'Dr. เจ้าหนี้การค้า 400 / Cr. ค่าขนส่งออก 400',
+          'Dr. เงินสด 400 / Cr. ค่าขนส่งเข้า 400'
+        ],
+        ans: 0,
+        exp: 'หากผู้ขายรับภาระค่าขนส่งเองแม้เป็น FOB Shipping Point จะถือเป็นค่าใช้จ่ายของผู้ขาย (Dr. ค่าขนส่งออก)'
+      },
+      {
+        topic: 'การรับคืน–ส่งคืน', vatType: 'vat',
+        q: '9. กิจการจด VAT 7% ส่งคืนสินค้าที่ซื้อเชื่อ มูลค่า 10,000 บาท (ไม่รวม VAT) บันทึกบัญชีอย่างไร?',
+        choices: [
+          'Dr. เจ้าหนี้การค้า 10,700 / Cr. ส่งคืนสินค้าและส่วนลด 10,000 / Cr. ภาษีซื้อ 700',
+          'Dr. ส่งคืนสินค้าและส่วนลด 10,000 / Dr. ภาษีซื้อ 700 / Cr. เจ้าหนี้การค้า 10,700',
+          'Dr. เจ้าหนี้การค้า 10,000 / Cr. ส่งคืนสินค้าและส่วนลด 10,000',
+          'Dr. เจ้าหนี้การค้า 10,700 / Cr. ส่งคืนสินค้าและส่วนลด 10,700'
+        ],
+        ans: 0,
+        exp: 'ส่งคืนสินค้าที่ซื้อเชื่อ ลดหนี้เจ้าหนี้ 10,700 บาท เครดิตส่งคืนสินค้าฯ 10,000 บาท และเครดิตภาษีซื้อ 700 บาท'
+      },
+      {
+        topic: 'การรับคืน–ส่งคืน', vatType: 'vat',
+        q: '10. กิจการจด VAT 7% รับคืนสินค้าที่ขายเชื่อ มูลค่า 20,000 บาท (ไม่รวม VAT) ผู้ขายบันทึกบัญชีอย่างไร?',
+        choices: [
+          'Dr. รับคืนสินค้าและส่วนลด 20,000 / Dr. ภาษีขาย 1,400 / Cr. ลูกหนี้การค้า 21,400',
+          'Dr. ลูกหนี้การค้า 21,400 / Cr. รับคืนสินค้าและส่วนลด 20,000 / Cr. ภาษีขาย 1,400',
+          'Dr. รับคืนสินค้าและส่วนลด 21,400 / Cr. ลูกหนี้การค้า 21,400',
+          'Dr. รับคืนสินค้าและส่วนลด 20,000 / Cr. ลูกหนี้การค้า 20,000'
+        ],
+        ans: 0,
+        exp: 'รับคืนสินค้าที่ขายเชื่อ เดบิตรับคืนสินค้าฯ 20,000 บาท เดบิตภาษีขาย 1,400 บาท และเครดิตลูกหนี้การค้า 21,400 บาท'
+      },
+      {
+        topic: 'การรับคืน–ส่งคืน', vatType: 'nonvat',
+        q: '11. กิจการไม่จดทะเบียน VAT ส่งคืนสินค้าที่ซื้อเชื่อ 6,000 บาท บันทึกบัญชีอย่างไร?',
+        choices: [
+          'Dr. เจ้าหนี้การค้า 6,000 / Cr. ส่งคืนสินค้าและส่วนลด 6,000',
+          'Dr. เจ้าหนี้การค้า 6,000 / Cr. ส่งคืนสินค้าฯ 5,607.48 / Cr. ภาษีซื้อ 392.52',
+          'Dr. ส่งคืนสินค้าและส่วนลด 6,000 / Cr. เจ้าหนี้การค้า 6,000',
+          'Dr. เงินสด 6,000 / Cr. ส่งคืนสินค้าและส่วนลด 6,000'
+        ],
+        ans: 0,
+        exp: 'กิจการไม่จดทะเบียน VAT ไม่มีภาษีซื้อ/ภาษีขาย บันทึกเต็มจำนวน Dr. เจ้าหนี้การค้า / Cr. ส่งคืนสินค้าและส่วนลด'
+      },
+      {
+        topic: 'การรับคืน–ส่งคืน', vatType: 'nonvat',
+        q: '12. กิจการไม่จดทะเบียน VAT รับคืนสินค้าที่ขายเชื่อ 4,500 บาท บันทึกบัญชีอย่างไร?',
+        choices: [
+          'Dr. รับคืนสินค้าและส่วนลด 4,500 / Cr. ลูกหนี้การค้า 4,500',
+          'Dr. รับคืนสินค้าฯ 4,205.61 / Dr. ภาษีขาย 294.39 / Cr. ลูกหนี้การค้า 4,500',
+          'Dr. ลูกหนี้การค้า 4,500 / Cr. รับคืนสินค้าและส่วนลด 4,500',
+          'Dr. รับคืนสินค้าและส่วนลด 4,500 / Cr. เงินสด 4,500'
+        ],
+        ans: 0,
+        exp: 'กิจการไม่จด VAT รับคืนสินค้าเชื่อ บันทึก Dr. รับคืนสินค้าและส่วนลด 4,500 / Cr. ลูกหนี้การค้า 4,500'
+      },
+      {
+        topic: 'การรับคืน–ส่งคืน', vatType: 'vat',
+        q: '13. กิจการจด VAT 7% ส่งคืนสินค้าที่ซื้อเงินสด มูลค่า 5,000 บาท (ไม่รวม VAT) ได้รับเงินสดคืน บันทึกอย่างไร?',
+        choices: [
+          'Dr. เงินสด 5,350 / Cr. ส่งคืนสินค้าและส่วนลด 5,000 / Cr. ภาษีซื้อ 350',
+          'Dr. ส่งคืนสินค้าและส่วนลด 5,000 / Dr. ภาษีซื้อ 350 / Cr. เงินสด 5,350',
+          'Dr. เจ้าหนี้การค้า 5,350 / Cr. ส่งคืนสินค้าและส่วนลด 5,000 / Cr. ภาษีซื้อ 350',
+          'Dr. เงินสด 5,000 / Cr. ส่งคืนสินค้าและส่วนลด 5,000'
+        ],
+        ans: 0,
+        exp: 'ส่งคืนสินค้าที่ซื้อเงินสดและรับเงินคืน เดบิตเงินสด 5,350 บาท เครดิตส่งคืนสินค้าฯ 5,000 บาท และภาษีซื้อ 350 บาท'
+      },
+      {
+        topic: 'การรับคืน–ส่งคืน', vatType: 'vat',
+        q: '14. กิจการจด VAT 7% รับคืนสินค้าที่ขายเงินสด ยอดรวม VAT แล้ว 10,700 บาท คืนเงินสดให้ลูกค้า ภาษีขายลดลงเท่าใด?',
+        choices: [
+          '700 บาท (ถอด VAT ด้วย 10,700 × 7 ÷ 107)',
+          '749 บาท (คำนวณจาก 10,700 × 7%)',
+          '1,070 บาท',
+          '0 บาท เพราะขายเงินสดไปแล้ว'
+        ],
+        ans: 0,
+        exp: 'ยอด 10,700 บาท รวม VAT 7% มาแล้ว จึงคำนวณ VAT ด้วยสูตร 10,700 × 7 ÷ 107 = 700 บาท และมูลค่าสินค้า = 10,000 บาท'
+      },
+      {
+        topic: 'การรับคืน–ส่งคืน', vatType: 'nonvat',
+        q: '15. กิจการไม่จดทะเบียน VAT ส่งคืนสินค้าที่ซื้อเงินสด 3,200 บาท ได้รับเงินสดคืน บันทึกบัญชีอย่างไร?',
+        choices: [
+          'Dr. เงินสด 3,200 / Cr. ส่งคืนสินค้าและส่วนลด 3,200',
+          'Dr. ส่งคืนสินค้าและส่วนลด 3,200 / Cr. เงินสด 3,200',
+          'Dr. เงินสด 3,200 / Cr. เจ้าหนี้การค้า 3,200',
+          'Dr. เจ้าหนี้การค้า 3,200 / Cr. เงินสด 3,200'
+        ],
+        ans: 0,
+        exp: 'กิจการไม่จด VAT เมื่อส่งคืนสินค้าที่ซื้อเงินสดและรับเงินคืน บันทึก Dr. เงินสด / Cr. ส่งคืนสินค้าและส่วนลด'
+      },
+      {
+        topic: 'การรับคืน–ส่งคืน', vatType: 'nonvat',
+        q: '16. กิจการไม่จดทะเบียน VAT รับคืนสินค้าที่ขายเงินสด 2,800 บาท คืนเงินสดให้ลูกค้า บันทึกบัญชีอย่างไร?',
+        choices: [
+          'Dr. รับคืนสินค้าและส่วนลด 2,800 / Cr. เงินสด 2,800',
+          'Dr. เงินสด 2,800 / Cr. รับคืนสินค้าและส่วนลด 2,800',
+          'Dr. รับคืนสินค้าและส่วนลด 2,800 / Cr. ลูกหนี้การค้า 2,800',
+          'Dr. ลูกหนี้การค้า 2,800 / Cr. รับคืนสินค้าและส่วนลด 2,800'
+        ],
+        ans: 0,
+        exp: 'กิจการไม่จด VAT เมื่อรับคืนสินค้าที่ขายเงินสดและคืนเงินสดให้ลูกค้า บันทึก Dr. รับคืนสินค้าและส่วนลด / Cr. เงินสด'
+      },
+      {
+        topic: 'ค่าขนส่ง', vatType: 'vat',
+        q: '17. ข้อใดกล่าวถูกต้องเกี่ยวกับเงื่อนไข FOB Shipping Point?',
+        choices: [
+          'กรรมสิทธิ์และภาระค่าขนส่งโอนไปยังผู้ซื้อตั้งแต่ส่งมอบสินค้าให้ผู้ขนส่งที่ต้นทาง',
+          'ผู้ขายต้องรับผิดชอบค่าขนส่งจนถึงสถานที่ของผู้ซื้อเสมอ',
+          'ผู้ซื้อไม่ต้องจ่ายค่าขนส่งแม้จะสั่งซื้อสินค้าแบบ FOB Shipping Point',
+          'ใช้เฉพาะกิจการไม่จดทะเบียน VAT เท่านั้น'
+        ],
+        ans: 0,
+        exp: 'FOB Shipping Point หมายถึง ผู้ซื้อรับผิดชอบสินค้าและค่าขนส่งตั้งแต่ต้นทางที่ส่งมอบให้ผู้ขนส่ง'
+      },
+      {
+        topic: 'ค่าขนส่ง', vatType: 'vat',
+        q: '18. ข้อใดกล่าวถูกต้องเกี่ยวกับเงื่อนไข FOB Destination?',
+        choices: [
+          'ผู้ขายรับผิดชอบสินค้าและค่าขนส่งจนกว่าสินค้าจะถึงมือผู้ซื้อที่ปลายทาง',
+          'ผู้ซื้อรับผิดชอบค่าขนส่งตั้งแต่ต้นทาง',
+          'ไม่มีบัญชีค่าขนส่งออก',
+          'บันทึกเป็นลูกหนี้การค้าทุกครั้งที่จ่ายค่าขนส่ง'
+        ],
+        ans: 0,
+        exp: 'FOB Destination หมายถึง ผู้ขายรับผิดชอบค่าขนส่งจนถึงปลายทางของผู้ซื้อ'
+      },
+      {
+        topic: 'การรับคืน–ส่งคืน', vatType: 'vat',
+        q: '19. กิจการจด VAT 7% ส่งคืนสินค้าที่ซื้อเชื่อ มูลค่าสินค้า (ไม่รวม VAT) 8,000 บาท ยอดลดหนี้เจ้าหนี้การค้าเท่าใด?',
+        choices: [
+          '8,560 บาท (8,000 + VAT 7% 560 บาท)',
+          '8,000 บาท',
+          '7,440 บาท',
+          '560 บาท'
+        ],
+        ans: 0,
+        exp: 'มูลค่าสินค้า 8,000 บาท + VAT 7% (560 บาท) = ยอดลดหนี้เจ้าหนี้การค้า 8,560 บาท'
+      },
+      {
+        topic: 'การรับคืน–ส่งคืน', vatType: 'vat',
+        q: '20. กิจการจด VAT 7% รับคืนสินค้าที่ขายเชื่อ ยอดรวม VAT แล้ว 4,280 บาท มูลค่าที่บันทึกในบัญชีรับคืนสินค้าและส่วนลดเท่าใด?',
+        choices: [
+          '4,000 บาท (4,280 × 100 ÷ 107)',
+          '4,280 บาท',
+          '280 บาท',
+          '3,981.31 บาท'
+        ],
+        ans: 0,
+        exp: 'ยอด 4,280 บาท รวม VAT แล้ว ถอด VAT ได้ 280 บาท ดังนั้นมูลค่าสินค้า (ไม่รวม VAT) คือ 4,000 บาท'
+      },
+      {
+        topic: 'ค่าขนส่ง', vatType: 'nonvat',
+        q: '21. กิจการไม่จด VAT ซื้อสินค้าเชื่อ FOB Shipping Point ผู้ขายจ่ายค่าขนส่งแทนให้ก่อน 300 บาท ใครต้องรับผิดชอบค่าขนส่งนี้?',
+        choices: [
+          'ผู้ซื้อรับผิดชอบ (ผู้ขายบันทึกเป็นลูกหนี้การค้าหรือเงินทดรองจ่าย)',
+          'ผู้ขายรับผิดชอบตลอดไป',
+          'แบ่งคนละครึ่ง 150 บาท',
+          'ไม่มีผู้รับผิดชอบ'
+        ],
+        ans: 0,
+        exp: 'ภายใต้เงื่อนไข FOB Shipping Point ผู้ซื้อเป็นผู้รับผิดชอบค่าขนส่ง แม้ผู้ขายจ่ายแทนไปก่อนก็ต้องเรียกเก็บคืน'
+      },
+      {
+        topic: 'ค่าขนส่ง', vatType: 'vat',
+        q: '22. กิจการจด VAT 7% ขายสินค้าเชื่อ FOB Destination ผู้ขายจ่ายค่าขนส่งเองเป็นเงินสด 750 บาท บันทึกบัญชีใด?',
+        choices: [
+          'Dr. ค่าขนส่งออก 750 / Cr. เงินสด 750',
+          'Dr. ค่าขนส่งเข้า 750 / Cr. เงินสด 750',
+          'Dr. ลูกหนี้การค้า 750 / Cr. เงินสด 750',
+          'Dr. เจ้าหนี้การค้า 750 / Cr. เงินสด 750'
+        ],
+        ans: 0,
+        exp: 'ผู้ขายจ่ายค่าขนส่งตามเงื่อนไข FOB Destination บันทึก Dr. ค่าขนส่งออก / Cr. เงินสด'
+      },
+      {
+        topic: 'การรับคืน–ส่งคืน', vatType: 'vat',
+        q: '23. เมื่อกิจการจด VAT 7% ส่งคืนสินค้าที่ซื้อเชื่อ เกิดผลกระทบต่อบัญชี "ภาษีซื้อ" อย่างไร?',
+        choices: [
+          'ภาษีซื้อลดลง (บันทึกด้านเครดิต)',
+          'ภาษีซื้อเพิ่มขึ้น (บันทึกด้านเดบิต)',
+          'ไม่มีผลต่อภาษีซื้อ',
+          'เปลี่ยนเป็นภาษีขาย'
+        ],
+        ans: 0,
+        exp: 'เมื่อส่งคืนสินค้าที่ซื้อมา ภาษีซื้อที่เคยเดบิตไว้ต้องลดลงโดยบันทึกด้านเครดิต'
+      },
+      {
+        topic: 'การรับคืน–ส่งคืน', vatType: 'vat',
+        q: '24. เมื่อกิจการจด VAT 7% รับคืนสินค้าที่ขายเชื่อ เกิดผลกระทบต่อบัญชี "ภาษีขาย" อย่างไร?',
+        choices: [
+          'ภาษีขายลดลง (บันทึกด้านเดบิต)',
+          'ภาษีขายเพิ่มขึ้น (บันทึกด้านเครดิต)',
+          'ไม่มีผลต่อภาษีขาย',
+          'เปลี่ยนเป็นภาษีซื้อ'
+        ],
+        ans: 0,
+        exp: 'เมื่อรับคืนสินค้าที่ขายไป ภาษีขายที่เคยเครดิตไว้ต้องลดลงโดยบันทึกด้านเดบิต'
+      }
+    ];
+
+    const SAT_QUESTIONS = [
+      '1. เนื้อหาผังตัดสินใจและคำถามครอบคลุมเรื่องค่าขนส่งและการรับคืน–ส่งคืนสินค้าชัดเจน',
+      '2. รูปแบบเกมบันไดงูช่วยให้ฝึกคิดและทบทวนบทเรียนได้สนุกและน่าสนใจ',
+      '3. คำอธิบายเฉลยช่วยให้เข้าใจหลักการบันทึกบัญชี (ทั้ง VAT และไม่จด VAT) ได้ง่ายขึ้น',
+      '4. ความง่ายในการใช้งานหน้าเว็บ การลงทะเบียน และการดูคะแนน',
+      '5. ความพึงพอใจโดยรวมต่อสื่อการเรียนรู้ชุดนี้'
+    ];
+
+    let state = {
+      players: [],
+      satHistory: [],
+      currentPlayerIdx: 0,
+      qIndex: 0,
+      answeredCurrent: false,
+      rolledCurrent: false,
+      lastChoiceCorrect: false,
+      isAnimatingMove: false,
+      activeTileHighlight: null,
+      movingPlayerId: null,
+      obstacleFx: null,
+      gasUrl: ''
+    };
+
+    let pendingDeleteAction = null;
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function showToast(msg, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.style.background = type === 'err' ? '#ffe4e6' : type === 'ok' ? '#d1fae5' : '#f5f3ff';
+      banner.style.borderColor = type === 'err' ? '#fda4af' : type === 'ok' ? '#6ee7b7' : '#c4b5fd';
+      banner.style.color = type === 'err' ? '#881337' : type === 'ok' ? '#065f46' : '#3b0764';
+      banner.classList.add('show');
+    }
+
+    function toggleEx(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('show');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === 'panel-' + tabName);
+      });
+      if (tabName === 'leaderboard') renderLeaderboard();
+      if (tabName === 'satisfaction') renderSatHistory();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_PLAYERS_KEY, JSON.stringify(state.players));
+        localStorage.setItem(STORAGE_SAT_KEY, JSON.stringify(state.satHistory));
+        if (state.gasUrl) localStorage.setItem(STORAGE_URL_KEY, state.gasUrl);
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const savedUrl = localStorage.getItem(STORAGE_URL_KEY) || '';
+        state.gasUrl = savedUrl;
+        const urlInput = document.getElementById('gasUrl');
+        if (urlInput) urlInput.value = savedUrl;
+
+        const raw = localStorage.getItem(STORAGE_PLAYERS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.players = parsed.map((p, i) => ({
+              ...p,
+              pet: p.pet || PET_CHOICES[i % PET_CHOICES.length]
+            }));
+          }
+        }
+
+        const rawSat = localStorage.getItem(STORAGE_SAT_KEY);
+        if (rawSat) {
+          const parsedSat = JSON.parse(rawSat);
+          if (Array.isArray(parsedSat)) {
+            state.satHistory = parsedSat;
+          }
+        }
+      } catch (e) {
+        state.players = [];
+        state.satHistory = [];
+      }
+
+      if (state.players.length === 0) {
+        state.players.push({
+          id: 'p_' + Date.now(),
+          name: 'ผู้เล่นตัวอย่าง',
+          studentId: '68000000001',
+          room: 'ปวช.2/1',
+          pet: '🐱',
+          score: 0,
+          correct: 0,
+          answeredCount: 0,
+          answeredIds: [],
+          pos: 1,
+          maxPos: 1,
+          completedAll: false,
+          syncStatus: 'ยังไม่ส่ง',
+          color: COLORS[0]
+        });
+      }
+    }
+
+    function getCurrentPlayer() {
+      if (!state.players.length) return null;
+      if (state.currentPlayerIdx >= state.players.length) state.currentPlayerIdx = 0;
+      return state.players[state.currentPlayerIdx];
+    }
+
+    function addOrRegisterPlayer() {
+      if (state.isAnimatingMove) return;
+      const name = (document.getElementById('playerName')?.value || '').trim();
+      const studentId = (document.getElementById('studentId')?.value || '').trim();
+      const room = (document.getElementById('playerRoom')?.value || '').trim();
+      const pet = document.getElementById('playerPet')?.value || '🐱';
+
+      if (!name || !studentId || !room) {
+        showToast('กรุณากรอก ชื่อ–นามสกุล รหัสนักเรียน และห้องเรียนให้ครบถ้วนครับ', 'err');
+        return;
+      }
+
+      if (
+        state.players.length === 1 &&
+        state.players[0].studentId === '68000000001' &&
+        state.players[0].answeredCount === 0
+      ) {
+        state.players = [];
+      }
+
+      const existingIdx = state.players.findIndex(p => p.studentId === studentId);
+      if (existingIdx >= 0) {
+        state.players[existingIdx].name = name;
+        state.players[existingIdx].room = room;
+        state.players[existingIdx].pet = pet;
+        state.currentPlayerIdx = existingIdx;
+        showToast(`อัปเดตข้อมูลและตัวแทน ${pet} ของผู้เล่น: ${name} (${room})`, 'ok');
+      } else {
+        state.players.push({
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          studentId,
+          room,
+          pet,
+          score: 0,
+          correct: 0,
+          answeredCount: 0,
+          answeredIds: [],
+          pos: 1,
+          maxPos: 1,
+          completedAll: false,
+          syncStatus: 'ยังไม่ส่ง',
+          color: COLORS[state.players.length % COLORS.length]
+        });
+        state.currentPlayerIdx = state.players.length - 1;
+        showToast(`ลงทะเบียนผู้เล่น "${name}" ตัวแทน ${pet} เรียบร้อยแล้ว!`, 'ok');
+      }
+
+      state.answeredCurrent = false;
+      state.rolledCurrent = false;
+      resetDiceUI();
+      saveState();
+      renderPlayersStrip();
+      renderBoard();
+      renderQuestion();
+      renderLeaderboard();
+    }
+
+    function openDeleteConfirm(message, onConfirm) {
+      pendingDeleteAction = onConfirm;
+      const textEl = document.getElementById('confirmText');
+      if (textEl) textEl.textContent = message;
+      document.getElementById('confirmModal')?.classList.add('open');
+    }
+
+    function deletePlayerById(playerId) {
+      if (state.isAnimatingMove) return;
+      const target = state.players.find(p => p.id === playerId);
+      if (!target) return;
+
+      openDeleteConfirm(
+        `ต้องการลบข้อมูลของ "${target.name}" (รหัส ${target.studentId} • ห้อง ${target.room}) ออกจากระบบใช่หรือไม่?`,
+        () => {
+          state.players = state.players.filter(p => p.id !== playerId);
+          if (state.players.length === 0) {
+            state.players.push({
+              id: 'p_' + Date.now(),
+              name: 'ผู้เล่นตัวอย่าง',
+              studentId: '68000000001',
+              room: 'ปวช.2/1',
+              pet: '🐱',
+              score: 0,
+              correct: 0,
+              answeredCount: 0,
+              answeredIds: [],
+              pos: 1,
+              maxPos: 1,
+              completedAll: false,
+              syncStatus: 'ยังไม่ส่ง',
+              color: COLORS[0]
+            });
+          }
+          if (state.currentPlayerIdx >= state.players.length) {
+            state.currentPlayerIdx = 0;
+          }
+          state.answeredCurrent = false;
+          state.rolledCurrent = false;
+          resetDiceUI();
+          saveState();
+          renderPlayersStrip();
+          renderBoard();
+          renderQuestion();
+          renderLeaderboard();
+          showToast(`ลบข้อมูลผู้เล่น "${target.name}" เรียบร้อยแล้ว`, 'ok');
+        }
+      );
+    }
+
+    function clearAllPlayers() {
+      if (state.isAnimatingMove) return;
+      openDeleteConfirm(
+        'ต้องการลบผู้เล่นที่เลิกเล่นทั้งหมดออกจากกระดานและตารางคะแนนใช่หรือไม่?',
+        () => {
+          state.players = [{
+            id: 'p_' + Date.now(),
+            name: 'ผู้เล่นตัวอย่าง',
+            studentId: '68000000001',
+            room: 'ปวช.2/1',
+            pet: '🐱',
+            score: 0,
+            correct: 0,
+            answeredCount: 0,
+            answeredIds: [],
+            pos: 1,
+            maxPos: 1,
+            completedAll: false,
+            syncStatus: 'ยังไม่ส่ง',
+            color: COLORS[0]
+          }];
+          state.currentPlayerIdx = 0;
+          state.qIndex = 0;
+          state.answeredCurrent = false;
+          state.rolledCurrent = false;
+          resetDiceUI();
+          saveState();
+          renderPlayersStrip();
+          renderBoard();
+          renderQuestion();
+          renderLeaderboard();
+          showToast('ล้างรายชื่อผู้เล่นทั้งหมดเรียบร้อยแล้ว', 'ok');
+        }
+      );
+    }
+
+    function resetGameBoard() {
+      if (state.isAnimatingMove) return;
+      state.players.forEach(p => {
+        p.pos = 1;
+        p.maxPos = 1;
+        p.score = 0;
+        p.correct = 0;
+        p.answeredCount = 0;
+        p.answeredIds = [];
+        p.completedAll = false;
+        p.syncStatus = 'ยังไม่ส่ง';
+      });
+      state.currentPlayerIdx = 0;
+      state.qIndex = 0;
+      state.answeredCurrent = false;
+      state.rolledCurrent = false;
+      state.lastChoiceCorrect = false;
+      state.obstacleFx = null;
+      resetDiceUI();
+      saveState();
+      renderPlayersStrip();
+      renderBoard();
+      renderQuestion();
+      renderLeaderboard();
+      showToast('เริ่ม/รีเซ็ตกระดานเกมและคะแนนใหม่เรียบร้อยแล้ว', 'ok');
+    }
+
+    function resetDiceUI() {
+      const cube = document.getElementById('diceCube');
+      const faceText = document.getElementById('diceFaceText');
+      const hint = document.getElementById('diceRuleHint');
+      const btnRoll = document.getElementById('btnRollDice');
+      if (cube) {
+        cube.classList.remove('rolling');
+        cube.textContent = '🎲';
+      }
+      if (faceText) faceText.textContent = 'ลูกเต๋า: ยังไม่ได้ทอย (1–6)';
+      if (hint) hint.textContent = 'ตอบคำถามก่อนเพื่อปลดล็อกปุ่มทอยลูกเต๋า';
+      if (btnRoll) btnRoll.disabled = true;
+    }
+
+    function renderPlayersStrip() {
+      const strip = document.getElementById('playersStrip');
+      if (!strip) return;
+      strip.innerHTML = '';
+
+      state.players.forEach((p, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'player-chip' + (idx === state.currentPlayerIdx ? ' active' : '');
+
+        const petOptionsHtml = PET_CHOICES.map(emoji =>
+          `<option value="${emoji}" ${p.pet === emoji ? 'selected' : ''}>${emoji}</option>`
+        ).join('');
+
+        chip.innerHTML = `
+          <span style="font-size:18px;">${p.pet || '🐱'}</span>
+          <span>${p.name}</span>
+          <span style="color:var(--muted);font-size:12px;">(${p.room})</span>
+          <span class="pill" style="padding:2px 8px;font-size:11.5px;">ช่อง ${p.pos} • ${p.score} แต้ม</span>
+          <select class="pet-select-mini" title="เปลี่ยนตัวแทนสัตว์" aria-label="เปลี่ยนตัวแทนสัตว์ของ ${p.name}">${petOptionsHtml}</select>
+        `;
+
+        chip.addEventListener('click', (e) => {
+          if (e.target.tagName === 'SELECT' || state.isAnimatingMove) return;
+          state.currentPlayerIdx = idx;
+          state.answeredCurrent = false;
+          state.rolledCurrent = false;
+          resetDiceUI();
+          renderPlayersStrip();
+          renderBoard();
+          renderQuestion();
+        });
+
+        const selectEl = chip.querySelector('select');
+        selectEl?.addEventListener('change', (e) => {
+          p.pet = e.target.value;
+          saveState();
+          renderPlayersStrip();
+          renderBoard();
+          renderLeaderboard();
+          showToast(`เปลี่ยนตัวแทนของ ${p.name} เป็น ${p.pet} แล้ว`, 'ok');
+        });
+
+        strip.appendChild(chip);
+      });
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById('board');
+      if (!boardEl) return;
+      boardEl.innerHTML = '';
+
+      const fxTiles = state.obstacleFx?.tiles || {};
+      const tokenFxClass = state.obstacleFx?.tokenClass || '';
+
+      for (let num = 25; num >= 1; num--) {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+
+        let tagText = '';
+        if (num === 25) {
+          tile.classList.add('finish');
+          tagText = '🏁 เส้นชัย';
+        } else if (LADDERS[num]) {
+          tile.classList.add('ladder');
+          tagText = `🪜 ขึ้น → ${LADDERS[num]}`;
+        } else if (SLIPS[num]) {
+          tile.classList.add('slip');
+          tagText = `🐍 งู → ${SLIPS[num]}`;
+        } else if (TRAPS[num]) {
+          tile.classList.add('trap');
+          tagText = TRAPS[num].label;
+        }
+
+        if (state.activeTileHighlight === num) {
+          tile.classList.add('stepping');
+        }
+
+        const tileFx = fxTiles[num];
+        let badgeHtml = '';
+        if (tileFx) {
+          tile.classList.add(`fx-${tileFx.type}`);
+          badgeHtml = `<span class="fx-badge ${tileFx.type}">${tileFx.badge}</span>`;
+        }
+
+        const tokensHtml = state.players
+          .filter(p => p.pos === num)
+          .map(p => {
+            const classes = ['token'];
+            if (p.id === state.movingPlayerId) {
+              classes.push('moving');
+              if (tokenFxClass) classes.push(tokenFxClass);
+            }
+            return `<span class="${classes.join(' ')}" style="background:${p.color}" title="${p.name} (${p.pet || '🐱'})">${p.pet || '🐱'}</span>`;
+          })
+          .join('');
+
+        tile.innerHTML = `
+          ${badgeHtml}
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="tile-num">${num}</span>
+            <span class="tile-tag">${tagText}</span>
+          </div>
+          <div class="tokens">${tokensHtml}</div>
+        `;
+        boardEl.appendChild(tile);
+      }
+    }
+
+    async function triggerObstacleEffect(type, sourceTile, destTile, badgeText) {
+      const tokenClass = type === 'ladder' ? 'fx-climb' : type === 'slip' ? 'fx-fall' : 'fx-trapped';
+      const tilesMap = {};
+      if (sourceTile) tilesMap[sourceTile] = { type, badge: badgeText };
+      if (destTile && destTile !== sourceTile) tilesMap[destTile] = { type, badge: badgeText };
+
+      state.obstacleFx = { tiles: tilesMap, tokenClass };
+      renderBoard();
+      await sleep(950);
+      state.obstacleFx = null;
+      renderBoard();
+    }
+
+    function renderQuestion() {
+      const player = getCurrentPlayer();
+      const item = QUESTIONS[state.qIndex] || QUESTIONS[0];
+
+      document.getElementById('qNumberPill').textContent = `ข้อที่ ${state.qIndex + 1} / ${QUESTIONS.length}`;
+      document.getElementById('qTopicPill').textContent = item.topic;
+
+      const vatPill = document.getElementById('qVatPill');
+      if (item.vatType === 'vat') {
+        vatPill.textContent = 'จดทะเบียน VAT 7%';
+        vatPill.className = 'pill vat';
+      } else {
+        vatPill.textContent = 'ไม่จดทะเบียน VAT';
+        vatPill.className = 'pill nonvat';
+      }
+
+      document.getElementById('qTurnScorePill').textContent = `คะแนนผู้เล่น: ${player ? player.score : 0}`;
+      document.getElementById('qProgressPill').textContent = `ความคืบหน้า: ${player ? player.answeredCount : 0}/${QUESTIONS.length} ข้อ`;
+
+      const winPill = document.getElementById('qWinStatusPill');
+      if (player && player.pos === 25 && player.completedAll) {
+        winPill.textContent = 'สถานะ: 🏆 ชนะสมบูรณ์';
+        winPill.style.background = '#d1fae5';
+        winPill.style.color = '#065f46';
+      } else if (player && player.pos === 25) {
+        winPill.textContent = 'สถานะ: ถึงช่อง 25 (ตอบให้ครบ 24 ข้อ)';
+        winPill.style.background = '#fef3c7';
+        winPill.style.color = '#92400e';
+      } else {
+        winPill.textContent = 'สถานะ: กำลังเล่น';
+        winPill.style.background = '#ede9fe';
+        winPill.style.color = '#4c1d95';
+      }
+
+      document.getElementById('qText').textContent = item.q;
+
+      const choicesEl = document.getElementById('qChoices');
+      choicesEl.innerHTML = '';
+
+      const fb = document.getElementById('qFeedback');
+      fb.className = 'feedback';
+      fb.innerHTML = '';
+
+      const btnNext = document.getElementById('btnNextQ');
+      btnNext.disabled = true;
+
+      item.choices.forEach((choiceText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn';
+        btn.textContent = `${String.fromCharCode(65 + idx)}. ${choiceText}`;
+        btn.disabled = state.answeredCurrent || state.isAnimatingMove;
+        btn.addEventListener('click', () => handleAnswer(idx));
+        choicesEl.appendChild(btn);
+      });
+
+      const btnRoll = document.getElementById('btnRollDice');
+      const hint = document.getElementById('diceRuleHint');
+      if (btnRoll) {
+        btnRoll.disabled = !state.answeredCurrent || state.rolledCurrent || state.isAnimatingMove;
+      }
+      if (hint && !state.answeredCurrent) {
+        hint.textContent = 'ตอบคำถามก่อนเพื่อปลดล็อกปุ่มทอยลูกเต๋า';
+      }
+
+      renderWinSummary(player);
+    }
+
+    function renderWinSummary(player) {
+      const box = document.getElementById('winSummaryBox');
+      if (!box || !player) return;
+
+      if (player.pos === 25 && player.completedAll) {
+        box.className = 'feedback ok show';
+        box.innerHTML = `🎉 <strong>ยินดีด้วย! ${player.pet || '🐱'} ${player.name} ชนะเกมสมบูรณ์แล้ว</strong><br/>
+          ถึงช่อง 25 และตอบครบทั้ง ${QUESTIONS.length} ข้อ • คะแนนรวม: <strong>${player.score}</strong> แต้ม • ถูก ${player.correct}/${player.answeredCount} ข้อ`;
+      } else if (player.pos === 25 && !player.completedAll) {
+        box.className = 'feedback bad show';
+        box.style.background = '#fef3c7';
+        box.style.borderColor = '#fcd34d';
+        box.style.color = '#92400e';
+        box.innerHTML = `📌 คุณถึงช่อง 25 แล้ว แต่ยังตอบคำถามไม่ครบ (${player.answeredCount}/${QUESTIONS.length} ข้อ) ตอบให้ครบทุกข้อเพื่อชนะสมบูรณ์ครับ!`;
+      } else {
+        box.className = 'feedback';
+        box.innerHTML = '';
+      }
+    }
+
+    function handleAnswer(selectedIdx) {
+      if (state.answeredCurrent || state.isAnimatingMove) return;
+      const player = getCurrentPlayer();
+      const item = QUESTIONS[state.qIndex];
+      state.answeredCurrent = true;
+      state.lastChoiceCorrect = selectedIdx === item.ans;
+
+      document.querySelectorAll('.choice-btn').forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === item.ans) b.classList.add('correct');
+        if (idx === selectedIdx && selectedIdx !== item.ans) b.classList.add('wrong');
+      });
+
+      const fb = document.getElementById('qFeedback');
+
+      if (player) {
+        if (!Array.isArray(player.answeredIds)) player.answeredIds = [];
+        if (!player.answeredIds.includes(state.qIndex)) {
+          player.answeredIds.push(state.qIndex);
+          player.answeredCount = player.answeredIds.length;
+        }
+        player.completedAll = player.answeredCount >= QUESTIONS.length;
+
+        if (state.lastChoiceCorrect) {
+          player.score += 10;
+          player.correct += 1;
+          fb.className = 'feedback ok show';
+          fb.innerHTML = `✅ <strong>ถูกต้อง! +10 คะแนน</strong> — กดปุ่ม <strong>"ทอยลูกเต๋า (1–6)"</strong> เพื่อเดินหน้าทีละช่องตามแต้มเต๋า<br/><small>${item.exp}</small>`;
+        } else {
+          fb.className = 'feedback bad show';
+          fb.innerHTML = `❌ <strong>ยังไม่ถูกต้อง</strong> (เฉลย: <strong>${String.fromCharCode(65 + item.ans)}</strong>) — กดปุ่ม <strong>"ทอยลูกเต๋า (1–6)"</strong> เพื่อถอยหลังทีละช่องตามแต้มเต๋า<br/><small>${item.exp}</small>`;
+        }
+
+        player.syncStatus = 'รอส่ง';
+        saveState();
+      }
+
+      const btnRoll = document.getElementById('btnRollDice');
+      const hint = document.getElementById('diceRuleHint');
+      if (btnRoll) btnRoll.disabled = false;
+      if (hint) {
+        hint.textContent = state.lastChoiceCorrect
+          ? 'ตอบถูก! ทอยลูกเต๋าเพื่อเดินหน้าทีละช่อง (1–6 ช่อง)'
+          : 'ตอบผิด! ทอยลูกเต๋าเพื่อถอยหลังทีละช่อง (1–6 ช่อง)';
+      }
+
+      renderPlayersStrip();
+      renderLeaderboard();
+      renderWinSummary(player);
+    }
+
+    async function stepMovePlayer(player, startPos, endPos, stepDelay = 240) {
+      if (startPos === endPos) return endPos;
+      const direction = endPos > startPos ? 1 : -1;
+      let current = startPos;
+
+      while (current !== endPos) {
+        current += direction;
+        player.pos = current;
+        if (current > (player.maxPos || 1)) player.maxPos = current;
+        state.activeTileHighlight = current;
+        renderBoard();
+        renderPlayersStrip();
+        await sleep(stepDelay);
+      }
+
+      state.activeTileHighlight = null;
+      renderBoard();
+      return current;
+    }
+
+    async function rollDiceAndMove() {
+      if (!state.answeredCurrent || state.rolledCurrent || state.isAnimatingMove) return;
+      const player = getCurrentPlayer();
+      if (!player) return;
+
+      state.rolledCurrent = true;
+      state.isAnimatingMove = true;
+      state.movingPlayerId = player.id;
+      state.obstacleFx = null;
+
+      const btnRoll = document.getElementById('btnRollDice');
+      const btnNext = document.getElementById('btnNextQ');
+      if (btnRoll) btnRoll.disabled = true;
+      if (btnNext) btnNext.disabled = true;
+
+      const cube = document.getElementById('diceCube');
+      const faceText = document.getElementById('diceFaceText');
+      if (cube) cube.classList.add('rolling');
+
+      const diceVal = Math.floor(Math.random() * 6) + 1;
+      await sleep(360);
+
+      if (cube) {
+        cube.classList.remove('rolling');
+        cube.textContent = DICE_FACES[diceVal - 1];
+      }
+      if (faceText) {
+        faceText.textContent = `ลูกเต๋าออก: ${diceVal} แต้ม (${DICE_FACES[diceVal - 1]})`;
+      }
+
+      const targetBeforeSpecial = state.lastChoiceCorrect
+        ? Math.min(25, player.pos + diceVal)
+        : Math.max(1, player.pos - diceVal);
+
+      let eventNote = state.lastChoiceCorrect
+        ? `เดินหน้าทีละ ${diceVal} ช่อง → ช่อง ${targetBeforeSpecial}`
+        : `ถอยหลังทีละ ${diceVal} ช่อง → ช่อง ${targetBeforeSpecial}`;
+
+      await stepMovePlayer(player, player.pos, targetBeforeSpecial, 230);
+
+      let finalPos = targetBeforeSpecial;
+
+      if (LADDERS[finalPos]) {
+        const dest = LADDERS[finalPos];
+        eventNote += ` | 🪜 เจอบันได ค่อย ๆ ปีนขึ้นไปช่อง ${dest}!`;
+        await triggerObstacleEffect('ladder', finalPos, dest, `🪜 ปีนบันได ↑ ${dest}`);
+        finalPos = await stepMovePlayer(player, finalPos, dest, 140);
+      } else if (SLIPS[finalPos]) {
+        const dest = SLIPS[finalPos];
+        eventNote += ` | 🐍 เจองู ค่อย ๆ ไถลลงไปช่อง ${dest}!`;
+        await triggerObstacleEffect('slip', finalPos, dest, `🐍 ตกงู ↓ ${dest}`);
+        finalPos = await stepMovePlayer(player, finalPos, dest, 140);
+      } else if (TRAPS[finalPos]) {
+        const trap = TRAPS[finalPos];
+        if (state.lastChoiceCorrect) {
+          player.score += trap.bonusPoints;
+          eventNote += ` | ${trap.label} แต่ตอบถูก ได้โบนัส +${trap.bonusPoints} คะแนน!`;
+          await triggerObstacleEffect('trap', finalPos, null, `✨ ผ่านกับดัก +${trap.bonusPoints} แต้ม`);
+        } else {
+          player.score = Math.max(0, player.score - trap.scorePenalty);
+          const trapDest = Math.max(1, finalPos - trap.slipBack);
+          eventNote += ` | ${trap.label} ถอยเพิ่มทีละขั้นอีก ${trap.slipBack} ช่อง ไปช่อง ${trapDest} และหัก ${trap.scorePenalty} คะแนน!`;
+          await triggerObstacleEffect('trap', finalPos, trapDest, `💥 ติดกับดัก ↓ ${trapDest}`);
+          finalPos = await stepMovePlayer(player, finalPos, trapDest, 180);
+        }
+      }
+
+      player.pos = finalPos;
+      if (finalPos > (player.maxPos || 1)) player.maxPos = finalPos;
+
+      state.movingPlayerId = null;
+      state.isAnimatingMove = false;
+
+      saveState();
+      renderPlayersStrip();
+      renderBoard();
+      renderWinSummary(player);
+      renderLeaderboard();
+
+      const fb = document.getElementById('qFeedback');
+      if (fb) {
+        fb.innerHTML += `<div style="margin-top:8px;font-weight:700;">🐾 ผลการเดิน (${diceVal} แต้ม): ${eventNote}</div>`;
+      }
+
+      if (btnNext) btnNext.disabled = false;
+
+      const mode = document.getElementById('playMode')?.value || 'solo';
+      if (mode === 'multi' && state.players.length > 1) {
+        state.currentPlayerIdx = (state.currentPlayerIdx + 1) % state.players.length;
+      }
+    }
+
+    function nextQuestion() {
+      if (state.isAnimatingMove) return;
+      state.qIndex = (state.qIndex + 1) % QUESTIONS.length;
+      state.answeredCurrent = false;
+      state.rolledCurrent = false;
+      state.lastChoiceCorrect = false;
+      resetDiceUI();
+      renderPlayersStrip();
+      renderQuestion();
+    }
+
+    function renderLeaderboard() {
+      const tbody = document.getElementById('leaderboardBody');
+      if (!tbody) return;
+
+      const sorted = [...state.players].sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return (b.maxPos || 1) - (a.maxPos || 1);
+      });
+
+      tbody.innerHTML = sorted.map((p, i) => {
+        const acc = p.answeredCount > 0 ? Math.round((p.correct / p.answeredCount) * 100) + '%' : '0%';
+        const statusClass = p.syncStatus === 'ส่งแล้ว' ? 'ok' : p.syncStatus === 'ผิดพลาด' ? 'err' : 'warn';
+        const isSample = p.studentId === '68000000001' && state.players.length === 1;
+        return `
+          <tr>
+            <td><strong>#${i + 1}</strong></td>
+            <td style="font-size:20px;">${p.pet || '🐱'}</td>
+            <td><span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${p.color};margin-right:6px;"></span>${p.name}</td>
+            <td>${p.studentId}</td>
+            <td>${p.room}</td>
+            <td><strong>${p.score}</strong></td>
+            <td>${p.correct}/${p.answeredCount}</td>
+            <td>${acc}</td>
+            <td>ช่อง ${p.maxPos || p.pos}</td>
+            <td><span class="status-pill ${statusClass}">${p.syncStatus || 'ยังไม่ส่ง'}</span></td>
+            <td>
+              ${isSample
+                ? '<span style="color:var(--muted);font-size:12px;">ผู้เล่นตัวอย่าง</span>'
+                : `<button class="btn-danger btn-sm" type="button" onclick="deletePlayerById('${p.id}')">🗑️ ลบ</button>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderSatHistory() {
+      const tbody = document.getElementById('satHistoryBody');
+      if (!tbody) return;
+
+      if (!state.satHistory.length) {
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--muted);">ยังไม่มีแบบประเมินที่ส่งในเครื่องนี้</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = [...state.satHistory].reverse().map(item => {
+        const s = Array.isArray(item.scores) ? item.scores : [5, 5, 5, 5, 5];
+        const avg = (s.reduce((a, b) => a + Number(b), 0) / s.length).toFixed(2);
+        const stClass = item.syncStatus === 'ส่งแล้ว' ? 'ok' : 'warn';
+        return `
+          <tr>
+            <td>${item.timestamp || ''}</td>
+            <td>${item.playerName || 'ไม่ระบุชื่อ'}</td>
+            <td>${item.studentId || '-'} / ${item.room || '-'}</td>
+            <td>${s[0]}</td>
+            <td>${s[1]}</td>
+            <td>${s[2]}</td>
+            <td>${s[3]}</td>
+            <td>${s[4]}</td>
+            <td><strong>${avg}</strong></td>
+            <td>${item.comment || '-'}</td>
+            <td><span class="status-pill ${stClass}">${item.syncStatus || 'บันทึกในเครื่อง'}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportCsv() {
+      const headers = ['ลำดับ', 'ตัวแทน', 'ชื่อ–นามสกุล', 'รหัสนักเรียน', 'ห้องเรียน', 'คะแนน', 'ตอบถูก', 'ตอบทั้งหมด', 'ช่องปัจจุบัน', 'ช่องสูงสุด', 'สถานะส่งข้อมูล'];
+      const rows = state.players.map((p, idx) => [
+        idx + 1,
+        `"${(p.pet || '🐱').replace(/"/g, '""')}"`,
+        `"${(p.name || '').replace(/"/g, '""')}"`,
+        `"${(p.studentId || '').replace(/"/g, '""')}"`,
+        `"${(p.room || '').replace(/"/g, '""')}"`,
+        p.score,
+        p.correct,
+        p.answeredCount,
+        p.pos,
+        p.maxPos || p.pos,
+        `"${(p.syncStatus || 'ยังไม่ส่ง').replace(/"/g, '""')}"`
+      ]);
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'คะแนนเกมบันไดงู_บัญชี.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์ CSV คะแนนเรียบร้อยแล้ว', 'ok');
+    }
+
+    function exportSatCsv() {
+      const headers = ['วัน-เวลา', 'ชื่อ–นามสกุล', 'รหัสนักเรียน', 'ห้องเรียน', 'ข้อ 1', 'ข้อ 2', 'ข้อ 3', 'ข้อ 4', 'ข้อ 5', 'คะแนนเฉลี่ย', 'ข้อเสนอแนะ', 'สถานะ'];
+      const rows = state.satHistory.map(item => {
+        const s = Array.isArray(item.scores) ? item.scores : [5, 5, 5, 5, 5];
+        const avg = (s.reduce((a, b) => a + Number(b), 0) / s.length).toFixed(2);
+        return [
+          `"${(item.timestamp || '').replace(/"/g, '""')}"`,
+          `"${(item.playerName || '').replace(/"/g, '""')}"`,
+          `"${(item.studentId || '').replace(/"/g, '""')}"`,
+          `"${(item.room || '').replace(/"/g, '""')}"`,
+          s[0], s[1], s[2], s[3], s[4], avg,
+          `"${(item.comment || '').replace(/"/g, '""')}"`,
+          `"${(item.syncStatus || 'บันทึกในเครื่อง').replace(/"/g, '""')}"`
+        ];
+      });
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'แบบประเมินความพึงพอใจ_เกมบันไดงู.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์ CSV แบบประเมินเรียบร้อยแล้ว', 'ok');
+    }
+
+    async function postPayloadToGas(url, payloadObj) {
+      const formBody = new URLSearchParams();
+      formBody.append('payload', JSON.stringify(payloadObj));
+
+      await fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: formBody.toString()
+      });
+    }
+
+    async function syncToGoogleSheets(playersToSync) {
+      const urlInput = document.getElementById('gasUrl');
+      const url = (urlInput?.value || state.gasUrl || '').trim();
+      const statusBadge = document.getElementById('syncStatus');
+
+      if (!url || !url.includes('script.google.com/macros/s/')) {
+        showToast('กรุณากรอก Google Apps Script Web App URL ที่ถูกต้อง (ลงท้ายด้วย /exec) ก่อนครับ', 'err');
+        return;
+      }
+
+      state.gasUrl = url;
+      saveState();
+
+      if (statusBadge) {
+        statusBadge.className = 'status-pill warn';
+        statusBadge.textContent = '⏳ กำลังส่งคะแนนไป Google Sheets...';
+      }
+
+      try {
+        await postPayloadToGas(url, {
+          type: 'scores',
+          timestamp: new Date().toLocaleString('th-TH'),
+          players: playersToSync
+        });
+
+        playersToSync.forEach(p => { p.syncStatus = 'ส่งแล้ว'; });
+        saveState();
+        renderLeaderboard();
+
+        if (statusBadge) {
+          statusBadge.className = 'status-pill ok';
+          statusBadge.textContent = '☁️ ส่งคะแนนไป Google Sheets เรียบร้อยแล้ว';
+        }
+        showToast('ส่งคะแนนไปยัง Google Sheets แล้ว! หากยังไม่เห็นแถวใหม่ ให้ตรวจว่า Deploy Web App เป็น "Anyone" และวางโค้ด doPost แล้ว', 'ok');
+      } catch (err) {
+        playersToSync.forEach(p => { p.syncStatus = 'ผิดพลาด'; });
+        saveState();
+        renderLeaderboard();
+        if (statusBadge) {
+          statusBadge.className = 'status-pill err';
+          statusBadge.textContent = '❌ ส่งข้อมูลไม่สำเร็จ';
+        }
+        showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ Google Sheets', 'err');
+      }
+    }
+
+    async function testGasConnection() {
+      const url = (document.getElementById('gasUrl')?.value || state.gasUrl || '').trim();
+      if (!url || !url.includes('script.google.com/macros/s/')) {
+        showToast('กรุณากรอก Web App URL ของ Google Apps Script ก่อนทดสอบครับ', 'err');
+        return;
+      }
+      state.gasUrl = url;
+      saveState();
+
+      try {
+        await postPayloadToGas(url, {
+          type: 'ping',
+          timestamp: new Date().toLocaleString('th-TH')
+        });
+        showToast('ส่งคำสั่งทดสอบไปที่ Web App แล้ว ลองเปิดชีต Google Sheets เพื่อดูว่าชีตถูกสร้างหรือยังครับ', 'ok');
+      } catch (err) {
+        showToast('เชื่อมต่อ URL ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์การเข้าถึง (Anyone) ของ Web App', 'err');
+      }
+    }
+
+    function initSatisfactionTab() {
+      const container = document.getElementById('satItems');
+      if (!container) return;
+
+      container.innerHTML = SAT_QUESTIONS.map((qText, i) => `
+        <div class="sat-row">
+          <div>${qText}</div>
+          <div class="sat-choices">
+            ${[5, 4, 3, 2, 1].map(val => `
+              <label><input type="radio" name="sat_${i}" value="${val}" ${val === 5 ? 'checked' : ''} /> ${val}</label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('btnBackFromSat')?.addEventListener('click', () => {
+        switchTab('stage2');
+      });
+
+      document.getElementById('btnExportSatCsv')?.addEventListener('click', exportSatCsv);
+
+      document.getElementById('btnClearSat')?.addEventListener('click', () => {
+        if (!state.satHistory.length) return;
+        openDeleteConfirm('ต้องการล้างประวัติแบบประเมินที่บันทึกไว้ในเครื่องนี้ทั้งหมดใช่หรือไม่?', () => {
+          state.satHistory = [];
+          saveState();
+          renderSatHistory();
+          showToast('ล้างประวัติแบบประเมินในเครื่องเรียบร้อยแล้ว', 'ok');
+        });
+      });
+
+      document.getElementById('satForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const scores = SAT_QUESTIONS.map((_, i) => {
+          const checked = document.querySelector(`input[name="sat_${i}"]:checked`);
+          return checked ? Number(checked.value) : 5;
+        });
+        const comment = (document.getElementById('satComment')?.value || '').trim();
+        const player = getCurrentPlayer();
+        const timestamp = new Date().toLocaleString('th-TH');
+
+        const entry = {
+          id: 'sat_' + Date.now(),
+          timestamp,
+          playerName: player?.name || '',
+          studentId: player?.studentId || '',
+          room: player?.room || '',
+          scores,
+          comment,
+          syncStatus: 'บันทึกในเครื่อง'
+        };
+
+        const url = (document.getElementById('gasUrl')?.value || state.gasUrl || '').trim();
+        if (url && url.includes('script.google.com/macros/s/')) {
+          try {
+            await postPayloadToGas(url, {
+              type: 'satisfaction',
+              timestamp,
+              playerName: entry.playerName,
+              studentId: entry.studentId,
+              room: entry.room,
+              scores,
+              comment
+            });
+            entry.syncStatus = 'ส่งแล้ว';
+          } catch (err) {
+            entry.syncStatus = 'รอส่ง';
+          }
+        }
+
+        state.satHistory.push(entry);
+        saveState();
+        renderSatHistory();
+        document.getElementById('satComment').value = '';
+        showToast(
+          entry.syncStatus === 'ส่งแล้ว'
+            ? 'ส่งแบบประเมินไป Google Sheets และบันทึกในเครื่องเรียบร้อยแล้วครับ!'
+            : 'บันทึกแบบประเมินในเครื่องเรียบร้อยแล้ว (หากต้องการส่งเข้า Google Sheets ให้ตั้งค่า URL ที่แท็บเกมครับ)',
+          'ok'
+        );
+      });
+    }
+
+    function initConfirmModal() {
+      document.getElementById('btnCancelDelete')?.addEventListener('click', () => {
+        pendingDeleteAction = null;
+        document.getElementById('confirmModal')?.classList.remove('open');
+      });
+
+      document.getElementById('btnConfirmDelete')?.addEventListener('click', () => {
+        const fn = pendingDeleteAction;
+        pendingDeleteAction = null;
+        document.getElementById('confirmModal')?.classList.remove('open');
+        if (typeof fn === 'function') fn();
+      });
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btnGoStage2')?.addEventListener('click', () => switchTab('stage2'));
+      document.getElementById('btnAddPlayer')?.addEventListener('click', addOrRegisterPlayer);
+      document.getElementById('btnStartGame')?.addEventListener('click', resetGameBoard);
+      document.getElementById('btnRollDice')?.addEventListener('click', rollDiceAndMove);
+      document.getElementById('btnNextQ')?.addEventListener('click', nextQuestion);
+      document.getElementById('btnClearAllPlayers')?.addEventListener('click', clearAllPlayers);
+
+      document.getElementById('btnSaveUrl')?.addEventListener('click', () => {
+        const val = (document.getElementById('gasUrl')?.value || '').trim();
+        state.gasUrl = val;
+        saveState();
+        showToast(val ? 'บันทึก URL ของ Google Apps Script แล้ว' : 'ล้างค่า URL แล้ว', 'ok');
+      });
+
+      document.getElementById('btnTestUrl')?.addEventListener('click', testGasConnection);
+
+      document.getElementById('btnSyncNow')?.addEventListener('click', () => {
+        const p = getCurrentPlayer();
+        if (p) syncToGoogleSheets([p]);
+      });
+
+      document.getElementById('btnSyncAll')?.addEventListener('click', () => {
+        syncToGoogleSheets(state.players);
+      });
+
+      document.getElementById('btnExportCsv')?.addEventListener('click', exportCsv);
+      document.getElementById('btnExportCsv2')?.addEventListener('click', exportCsv);
+
+      document.getElementById('btnCopyLink')?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          showToast('คัดลอกลิงก์หน้าเว็บเรียบร้อยแล้ว', 'ok');
+        } catch (e) {
+          showToast('ไม่สามารถคัดลอกลิงก์อัตโนมัติได้ กรุณาคัดลอก URL จากแถบที่อยู่ด้านบน', 'info');
+        }
+      });
+
+      document.getElementById('btnCloseToast')?.addEventListener('click', () => {
+        document.getElementById('toastBanner')?.classList.remove('show');
+      });
+
+      initSatisfactionTab();
+      initConfirmModal();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindEvents();
+      renderPlayersStrip();
+      renderBoard();
+      renderQuestion();
+      renderLeaderboard();
+      renderSatHistory();
+    });
+  </script>
+</body>
+</html>
